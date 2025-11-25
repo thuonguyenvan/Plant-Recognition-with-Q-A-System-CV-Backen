@@ -200,6 +200,16 @@ async def startup_event():
     
     # Load trained weights
     checkpoint = torch.load("pbl6_model.pth", map_location=device)
+    
+    # Handle DataParallel checkpoint (remove 'module.' prefix)
+    if list(checkpoint.keys())[0].startswith('module.'):
+        from collections import OrderedDict
+        new_checkpoint = OrderedDict()
+        for k, v in checkpoint.items():
+            name = k[7:]  # remove 'module.' prefix
+            new_checkpoint[name] = v
+        checkpoint = new_checkpoint
+    
     model.load_state_dict(checkpoint)
     model.to(device)
     model.eval()
